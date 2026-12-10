@@ -198,6 +198,12 @@ main{flex:1;position:relative;overflow:hidden}
   pointer-events:none;
 }
 
+/* MOS styles are defined below; behavior is initialized in the script. */
+
+let sheetTouchY=0;
+$("#scoreSheet").addEventListener("touchstart",e=>{sheetTouchY=e.touches[0].clientY},{passive:true});
+$("#scoreSheet").addEventListener("touchend",e=>{if(e.changedTouches[0].clientY-sheetTouchY>90)closeScoreSheet()},{passive:true});
+
 /* ── DRAWER ── */
 .drawer-handle{
   position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:35;
@@ -423,6 +429,17 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 #auth .auth-panel{margin-top:0}
 #auth .btn-gold:active{background:#125967}
 
+/* MOS key + column selector (tich hop tu giao dien mo phong) */
+#mosConnectModal .modal{max-height:86dvh;overflow:auto}
+.mos-intro{font-size:13px;line-height:1.55;color:#71838b;margin:6px 0 14px}
+.mos-columns-title{font-size:13px;font-weight:900;color:var(--teal3);margin:8px 0}
+.mos-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.mos-columns label{display:flex;align-items:center;gap:7px;padding:11px 9px;border-radius:12px;background:#edf7f8;color:#28515b;font-size:12px;font-weight:700}
+.mos-columns input{accent-color:var(--teal);width:17px;height:17px}
+.mos-status{display:none;padding:12px;border-radius:13px;background:#e5f6f6;color:#176d7b;font-size:13px;line-height:1.5;margin:10px 0}
+.mos-status.show{display:block}
+.mos-status .loading-spinner{display:inline-block;vertical-align:middle;margin-right:8px}
+
 /* keyframes */
 @keyframes fadeUp{to{opacity:1;transform:none}}
 @keyframes ripple{to{transform:scale(3.2);opacity:0}}
@@ -434,7 +451,135 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 @keyframes shimmer{to{background-position:-200% 0}}
 @keyframes pulse{0%,100%{box-shadow:0 8px 22px rgba(217,48,37,.4)}50%{box-shadow:0 8px 32px rgba(217,48,37,.72)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+.score-table-modern.score-loading{opacity:.42;filter:grayscale(.4);animation:scoreShimmer .4s ease-in-out infinite alternate}@keyframes scoreShimmer{from{opacity:.45}to{opacity:.8}}
+/* ===== SCORE SCREEN V2: bố cục mô phỏng theo ảnh tham chiếu ===== */
+.score-page{padding:0!important;background:#eef3f4}
+.score-hero{background:#47b8c4;color:#fff;padding:14px 18px 18px;margin:-16px -14px 0;position:relative;z-index:2}
+.score-title-row{display:flex;align-items:center;gap:14px;min-height:48px;margin-bottom:18px}
+.score-title-row h2{font-size:20px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.score-back{width:42px;height:42px;display:grid;place-items:center;color:#fff;background:transparent;font-size:38px;line-height:1}
+.score-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score-filter{min-width:0;text-align:left;padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.20);color:#fff;display:flex;flex-direction:column;gap:5px;transition:transform .2s,background .2s}
+.score-filter:active{transform:scale(.97);background:rgba(255,255,255,.3)}
+.score-filter small{font-size:12px;opacity:.85}
+.score-filter b{font-size:15px;display:flex;justify-content:space-between;gap:5px;white-space:nowrap}
+.cumulative-toggle{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:14px;cursor:pointer}
+.cumulative-toggle input{position:absolute;opacity:0}
+.custom-check{width:25px;height:25px;border:2px solid #fff;border-radius:4px;display:grid;place-items:center;transition:background .2s,transform .2s}
+.cumulative-toggle input:checked+.custom-check{background:#fff;transform:scale(1.04)}
+.cumulative-toggle input:checked+.custom-check:after{content:"✓";color:#2695a0;font-weight:900;font-size:19px;animation:checkPop .25s}
+@keyframes checkPop{50%{transform:scale(1.35)}}
+.score-content{padding:18px 14px 28px}
+.score-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 14px}
+.score-section-head h3{font-size:18px;margin:0;font-weight:850;color:#26323a}
+.score-mode-switch{position:relative;display:flex;background:#fff;border-radius:18px;padding:4px;box-shadow:0 2px 7px #18333b12}
+.score-mode-switch button{position:relative;z-index:1;width:42px;height:38px;border-radius:13px;font-size:22px;color:#33404a;background:transparent}
+.score-mode-switch button.active{color:#fff}
+.mode-slider{position:absolute;left:4px;top:4px;width:42px;height:38px;border-radius:13px;background:#47b8c4;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.score-mode-switch.list-active .mode-slider{transform:translateX(42px)}
+.score-table-wrap{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 3px 9px #142f3818}
+.score-table-scroll{overflow:auto;max-width:100%;max-height:64dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#47b8c4 #e7eff0}
+.score-table-scroll::-webkit-scrollbar{height:5px;width:5px}
+.score-table-scroll::-webkit-scrollbar-thumb{background:#47b8c4;border-radius:10px}
+.score-table-modern{border-collapse:separate;border-spacing:0;min-width:680px;width:100%;font-size:13px;color:#17232b}
+.score-table-modern th,.score-table-modern td{height:68px;padding:10px 12px;text-align:center;border-right:1px solid #c6d4d8;border-bottom:1px solid #c6d4d8;white-space:nowrap}
+.score-table-modern thead th{height:52px;background:#e0f3f8;color:#075d63;font-weight:850;position:sticky;top:0;z-index:4}
+.score-table-modern thead tr:nth-child(2) th{top:52px;height:44px}
+.score-table-modern tbody tr:nth-child(even){background:#f0f4fa}
+.score-table-modern td.subject-cell{font-weight:800;white-space:normal;min-width:154px;max-width:154px}
+.score-table-modern th.sticky-no,.score-table-modern td.sticky-no{position:sticky;left:0;z-index:5;min-width:48px;width:48px;background:#fff}
+.score-table-modern th.sticky-sub,.score-table-modern td.sticky-sub{position:sticky;left:48px;z-index:5;min-width:154px;width:154px;background:#fff}
+.score-table-modern thead th.sticky-no,.score-table-modern thead th.sticky-sub{z-index:7;background:#dff2f7}
+.score-table-modern tbody tr:nth-child(even) td.sticky-no,.score-table-modern tbody tr:nth-child(even) td.sticky-sub{background:#f0f4fa}
+.score-table-modern .grade{font-weight:850}
+.grade.good{color:#15945b}.grade.blue{color:#2677c8}.grade.orange{color:#d98219}.grade.bad{color:#d94a4a}.grade.pass{color:#15945b}.grade.fail{color:#d94a4a}
+.score-actions-row{display:flex;gap:9px;margin:14px 0;flex-wrap:wrap}
+.score-action-btn{flex:1;min-width:145px;padding:13px 12px;border-radius:16px;background:#47b8c4;color:#fff;font-size:14px;font-weight:800;box-shadow:0 3px 8px #47b8c433}
+.score-action-btn.secondary{background:#fff;color:#278d98;border:1px solid #a7d7dc;box-shadow:none}
+.score-note{display:flex;gap:12px;align-items:flex-start;background:#e5f3fb;border:1.5px solid #1680b8;border-radius:22px;padding:15px;color:#354c5e}
+.score-note>span{font-size:25px;font-weight:900;color:#1680b8;line-height:1}
+.score-note b{font-size:17px}.score-note p{font-size:14px;line-height:1.55;margin:8px 0 0}
+.score-list-view{display:flex;flex-direction:column;gap:10px}
+.score-list-item{background:#fff;border:1px solid #dce7e9;border-radius:17px;overflow:hidden;box-shadow:0 2px 7px #19343a0d}
+.score-list-head{width:100%;padding:15px;display:flex;align-items:center;justify-content:space-between;text-align:left;background:transparent;font-weight:850;color:#26343b}
+.score-list-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px 14px;animation:fadeUp .22s ease}
+.score-chip{background:#eef7f8;border-radius:12px;padding:9px 7px;text-align:center;font-size:12px;color:#5b6c72}
+.score-chip b{display:block;font-size:15px;color:#16808b;margin-top:3px}
+.hidden{display:none!important}
+.score-sheet-overlay{position:fixed;inset:0;background:rgba(10,25,30,.48);z-index:120;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.score-sheet-overlay.show{opacity:1;pointer-events:auto}
+.score-sheet{width:min(100%,480px);margin:0 auto;background:#f2f2f7;border-radius:28px 28px 0 0;max-height:88dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-top:9px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.score-sheet-overlay.show .score-sheet{transform:translateY(0)}
+.sheet-grabber,.modal-grabber{width:42px;height:5px;border-radius:10px;background:#c5cbd0;margin:0 auto 14px}
+.score-sheet h3{font-size:21px;margin:0;padding:4px 22px 14px;background:#fff}
+.sheet-options{overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.sheet-option{background:#fff;border:2px solid transparent;border-radius:25px;min-height:64px;text-align:left;padding:14px 18px;font-size:17px;color:#20272d;transition:border .18s,transform .18s}
+.sheet-option.selected{border-color:#47b8c4;color:#152a35;font-weight:850;box-shadow:0 0 0 2px #47b8c426}
+.sheet-footer{background:#fff;padding:14px 20px 6px;display:flex;justify-content:flex-end}
+.sheet-footer button{color:#168d80;font-size:16px;font-weight:900;padding:10px 14px}
+.edit-label{display:block;font-size:13px;color:#63777d;font-weight:750;margin:12px 0 6px}
+.score-edit-modal{max-height:88dvh;overflow:auto;border-radius:25px}
+.score-edit-modal .modal-grabber{display:block}
+.score-edit-modal .subject-select{margin-bottom:4px}
+.score-edit-modal .score-input{margin-top:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.score-table-modern tbody tr{animation:fadeUp .25s both}.score-table-modern td[data-subject]{cursor:pointer}.score-table-modern td[data-subject]:active{background:#d8f1f3}
+@media(max-width:360px){.score-filter{padding:10px}.score-filter b{font-size:13px}.score-section-head h3{font-size:16px}.score-action-btn{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.score-sheet,.score-sheet-overlay,.mode-slider,.score-filter,.score-list-details{transition:none!important;animation:none!important}}
+
+
+/* ===== V3: hồ sơ tài khoản + bảng điểm gọn trên điện thoại ===== */
+.score-content{padding:12px 10px 22px!important}
+.score-section-head{margin-bottom:10px}
+.score-section-head h3{font-size:16px}
+.score-table-wrap{border-radius:17px}
+.score-table-scroll{max-height:48dvh;max-height:min(48dvh,430px)}
+.score-table-modern{min-width:560px;font-size:11px}
+.score-table-modern th,.score-table-modern td{height:48px;padding:6px 7px}
+.score-table-modern thead th{height:38px;font-size:11px}
+.score-table-modern thead tr:nth-child(2) th{top:38px;height:32px}
+.score-table-modern td.subject-cell{min-width:118px;max-width:118px;font-size:10.5px}
+.score-table-modern th.sticky-no,.score-table-modern td.sticky-no{min-width:36px;width:36px}
+.score-table-modern th.sticky-sub,.score-table-modern td.sticky-sub{left:36px;min-width:118px;width:118px}
+.score-list-item{border-radius:14px}
+.score-actions-row{margin:10px 0}
+.score-action-btn{padding:11px 9px;font-size:12px;border-radius:13px}
+.score-note{padding:11px 12px;border-radius:16px}
+.score-note p{font-size:12px}
+.profile-modal{width:min(100% - 28px,420px);background:#fff;border-radius:25px;padding:22px;box-shadow:0 18px 55px #001c2440;animation:fadeUp .22s ease}
+.profile-avatar{width:66px;height:66px;border-radius:22px;background:#e4f6f7;color:#278f9b;display:grid;place-items:center;font-size:28px;margin:0 auto 12px}
+.profile-modal h3{text-align:center;font-size:20px;margin-bottom:4px}
+.profile-subtitle{text-align:center;color:#789097;font-size:13px;margin-bottom:18px}
+.profile-info{background:#f1f7f8;border-radius:15px;padding:12px 14px;margin:8px 0}
+.profile-info small{display:block;color:#789097;font-size:11px;margin-bottom:4px}
+.profile-info b{font-size:14px;overflow-wrap:anywhere}
+.profile-actions{display:flex;gap:9px;margin-top:17px}
+.profile-actions button{flex:1;padding:13px 9px;border-radius:14px;font-weight:800}
+.profile-close{background:#edf3f4;color:#52666b}
+.profile-logout{background:#d94343;color:#fff}
+.drawer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.btn-logout{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:3}
+@media(max-width:380px){
+ .score-content{padding-left:8px!important;padding-right:8px!important}
+ .score-table-modern{min-width:520px}
+ .score-table-modern th,.score-table-modern td{padding:5px 5px}
+ .score-table-modern td.subject-cell{min-width:108px;max-width:108px}
+ .score-table-modern th.sticky-sub,.score-table-modern td.sticky-sub{min-width:108px;width:108px}
+ .score-table-modern th.sticky-no,.score-table-modern td.sticky-no{min-width:34px;width:34px}
+ .score-table-modern th.sticky-sub,.score-table-modern td.sticky-sub{left:34px}
+}
+
+
+#mosFab{background:#fff!important;border:3px solid #fff;box-shadow:0 7px 22px rgba(0,0,0,.22)}
+#mosFab img{display:block;pointer-events:none}
+#notificationModal .modal{max-height:78dvh;overflow:auto}
+.notice-row{padding:13px 12px;border-radius:14px;background:#f0f7f8;margin:9px 0}
+.notice-row b{display:block;color:#244b53;font-size:14px;margin-bottom:4px}
+.notice-row small{color:#789097;font-size:11px}
+
 </style>
+<!-- VietSchool V4: MOS modal, logout, notifications and flexible login field fixes -->
 </head>
 <body>
 
@@ -452,11 +597,11 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
   </div>
   <div class="auth-panel">
     <form id="loginForm">
-      <div class="field"><label>Số điện thoại</label><input id="userInput" type="tel" placeholder="Số điện thoại" autocomplete="username" required></div>
+      <div class="field"><label>Số điện thoại</label><input id="userInput" type="text" inputmode="text" placeholder="Số điện thoại hoặc tên đăng nhập" autocomplete="username" required></div>
       <div class="field"><label>Password</label><input id="passInput" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required></div>
       <button class="btn-gold" type="submit">Đăng nhập</button>
       <div class="err" id="loginErr"></div>
-      <div style="font-size:11px;color:#667b87;text-align:center;margin-top:10px"></div>
+      <div style="font-size:11px;color:#667b87;text-align:center;margin-top:10px">Bản HTML mô phỏng · Không kết nối hệ thống VietSchool thật</div>
     </form>
   </div>
 </div>
@@ -472,6 +617,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
     </div>
     <div class="h-nameblock">
       <div class="h-name" id="headerName">—</div>
+    <button id="noticeBell" class="ripple-host" aria-label="Thông báo" style="margin-left:auto;width:40px;height:40px;border-radius:13px;background:#eaf7f8;color:#176d7b;font-size:19px">🔔</button>
       <div class="h-class">Lớp 9/17</div>
     </div>
     <div class="acct-dot"></div>
@@ -563,30 +709,40 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       <div id="funcGroups" class="stagger"></div>
     </section>
 
-    <!-- SCORES -->
-    <section class="page" id="page-scores">
-      <div style="background:linear-gradient(130deg,var(--teal3) 0%,var(--teal2) 100%);color:#fff;margin:-16px -14px 16px;padding:calc(14px + var(--safe-top)) 18px 18px;border-radius:0 0 24px 24px;position:relative;overflow:hidden">
-        <div style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0,rgba(255,255,255,.03) 1px,transparent 1px,transparent 28px)"></div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative">
-          <button class="h-back ripple-host" id="scoreBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
-          <h2 style="font-size:17px;font-weight:900">Điểm · <span id="scoreName">HỌC SINH</span></h2>
+    <!-- SCORES: giao dien theo anh VietSchool -->
+    <section class="page score-page" id="page-scores">
+      <div class="score-hero">
+        <div class="score-title-row">
+          <button class="score-back ripple-host" id="scoreBack" aria-label="Quay lại">‹</button>
+          <h2>Điểm - <span id="scoreName">HỌC SINH</span></h2>
         </div>
-        <div class="year-row" style="position:relative">
-          <div class="year-pill"><small>Niên học</small><b>2026-2027 ▾</b></div>
-          <div class="year-pill"><small>Đợt điểm</small><b>Đợt 1 ▾</b></div>
+        <div class="score-filter-row">
+          <button class="score-filter" id="yearPicker"><small>Niên học</small><b id="yearValue">2026-2027 <span>▼</span></b></button>
+          <button class="score-filter" id="periodPicker"><small>Đợt điểm</small><b id="periodValue">Đợt 2 <span>▼</span></b></button>
         </div>
-        <div class="chk" style="position:relative"><i></i> Lũy tiến</div>
+        <label class="cumulative-toggle"><input type="checkbox" id="cumulativeCheck"><span class="custom-check"></span><b>Lũy tiến</b></label>
       </div>
-      <h2 style="font-size:18px;font-weight:900;margin:0 4px 12px;color:var(--ink)">Điểm chi tiết từng môn</h2>
-      <div style="overflow-x:auto" class="scroll-area">
-        <table class="score-table" id="scoreTable"></table>
-      </div>
-      <button class="score-enter-btn ripple-host" id="scoreEnterBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="M12 5v14M5 12h14"/></svg>
-        Nhập điểm môn bất kỳ
-      </button>
-      <div style="background:#e8f4fb;border:1.5px solid #9cc9e8;border-radius:16px;padding:13px;margin-top:14px;font-size:12.5px">
-        <b style="color:#1565c0">! Lưu ý</b><br>Vị trí dấu 'x' là thông tin chưa được công bố. Chi tiết liên hệ nhà trường.
+
+      <div class="score-content">
+        <div class="score-section-head">
+          <h3>Điểm chi tiết từng môn</h3>
+          <div class="score-mode-switch">
+            <button class="active" id="tableMode" aria-label="Chế độ bảng">▦</button>
+            <button id="listMode" aria-label="Chế độ danh sách">☷</button>
+            <span class="mode-slider"></span>
+          </div>
+        </div>
+        <div class="score-table-wrap" id="tableView">
+          <div class="score-table-scroll">
+            <table class="score-table score-table-modern" id="scoreTable"></table>
+          </div>
+        </div>
+        <div id="listView" class="score-list-view hidden"></div>
+        <div class="score-actions-row">
+          <button class="score-action-btn ripple-host" id="scoreEnterBtn">＋ Nhập điểm theo cột</button>
+          <button class="score-action-btn secondary ripple-host" id="openMosFromScore">MOS nhập điểm</button>
+        </div>
+        <div class="score-note"><span>!</span><div><b>Lưu ý</b><p>Vị trí dấu 'x' là thông tin chưa được công bố. Chi tiết liên hệ nhà trường.</p></div></div>
       </div>
     </section>
 
@@ -617,6 +773,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
     <div class="drawer-name" id="drawerName">—</div>
     <div class="drawer-sub">Học sinh · Lớp 9/17</div>
     <div class="drawer-item ripple-host" id="dProfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Hồ sơ cá nhân</div>
+    <div class="drawer-item ripple-host" id="dMos">🔑 MOS nhập điểm</div>
     <div class="drawer-item ripple-host" id="dScores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-5 3 3 5-6"/></svg>Xem điểm</div>
     <div class="drawer-item ripple-host" id="dSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9 2 2 0 1 1-2.8 2.8 1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0A1.7 1.7 0 0 0 7 19.4a2 2 0 1 1-2.8-2.8 1.7 1.7 0 0 0 1.2-2.9 2 2 0 1 1 0-4A1.7 1.7 0 0 0 4.6 7a2 2 0 1 1 2.8-2.8 1.7 1.7 0 0 0 2.9-1.2 2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.8 1.2 2 2 0 1 1 2.8 2.8A1.7 1.7 0 0 0 19.4 11a2 2 0 1 1 0 4z"/></svg>Cài đặt</div>
     <div class="drawer-spacer"></div>
@@ -627,25 +784,85 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
   </button>
 
   <!-- Mos FAB -->
-  <button id="mosFab" class="ripple-host pulse hidden" style="display:none">Mos</button>
+  <button id="mosFab" class="ripple-host pulse hidden" style="display:none" aria-label="Mở MOS">
+    <img src="data:image/jpeg;base64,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" alt="MOS" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+  </button>
   <div id="lpMenu">
     <div class="lp-opt ripple-host" data-act="score">📊 Nhập điểm môn bất kì</div>
     <div class="lp-opt ripple-host" data-act="view">👀 Xem bảng điểm</div>
+    <div class="lp-opt ripple-host" data-act="mos">🔑 MOS nhập điểm</div>
     <div class="lp-opt danger ripple-host" data-act="close">✖ Hủy</div>
   </div>
 
-  <!-- score modal -->
+  <!-- Nhập điểm theo từng cột -->
   <div class="modal-overlay" id="scoreModal">
-    <div class="modal">
-      <h3>Nhập điểm môn học</h3>
-      <div class="msub">Điểm sẽ được lưu và hiển thị ngay trong bảng điểm</div>
+    <div class="modal score-edit-modal">
+      <div class="modal-grabber"></div>
+      <h3>Nhập điểm theo cột</h3>
+      <div class="msub">Chọn môn học, loại cột điểm và nhập giá trị.</div>
+      <label class="edit-label" for="subjectSelect">Môn học</label>
       <select class="subject-select" id="subjectSelect"></select>
-      <input class="score-input" id="scoreInput" type="number" min="1" max="10" step="0.1" placeholder="0.0" inputmode="decimal">
+      <label class="edit-label" for="scoreColumnSelect">Cột điểm</label>
+      <select class="subject-select" id="scoreColumnSelect">
+        <option value="tx1">ĐGTX · Cột 1</option>
+        <option value="tx2">ĐGTX · Cột 2</option>
+        <option value="tx3">ĐGTX · Cột 3</option>
+        <option value="tx4">ĐGTX · Cột 4</option>
+        <option value="gk">ĐGGK · Cột 1</option>
+        <option value="ck">ĐGCK · Cột 1</option>
+      </select>
+      <label class="edit-label" for="scoreInput">Điểm (0–10) hoặc Đ / CĐ</label>
+      <input class="score-input" id="scoreInput" type="text" inputmode="decimal" placeholder="Ví dụ: 8.5">
       <div class="merr" id="scoreErr"></div>
       <div class="modal-actions">
         <button class="btn-ghost ripple-host" id="scoreCancel">Hủy</button>
         <button class="btn-gold ripple-host" id="scoreSave">Lưu điểm</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Bottom sheet chọn niên học / đợt điểm -->
+  <div class="score-sheet-overlay" id="scoreSheetOverlay">
+    <section class="score-sheet" id="scoreSheet" aria-modal="true" role="dialog">
+      <div class="sheet-grabber"></div>
+      <h3 id="sheetTitle">Chọn đợt điểm</h3>
+      <div class="sheet-options" id="sheetOptions"></div>
+      <div class="sheet-footer"><button id="sheetClose" class="ripple-host">ĐÓNG</button></div>
+    </section>
+  </div>
+
+  <!-- MOS connection modal: giao dien mo phong, khong gui key len server that -->
+  <div class="modal-overlay" id="mosConnectModal">
+    <div class="modal">
+      <h3>🔐 MOS nhập điểm</h3>
+      <div class="mos-intro">Nhập MOS Key và chọn các cột điểm muốn hiển thị. Bản HTML này chỉ mô phỏng giao diện, chưa kết nối máy chủ MOS thật.</div>
+      <label for="mosKeyInput" class="msub">MOS Key</label>
+      <input class="score-input" id="mosKeyInput" type="password" placeholder="Nhập key MOS" autocomplete="off">
+      <div class="mos-columns-title">Chọn các cột điểm khác</div>
+      <div class="mos-columns">
+        <label><input type="checkbox" value="ĐGTX" checked> ĐGTX</label>
+        <label><input type="checkbox" value="ĐGGK" checked> ĐGGK</label>
+        <label><input type="checkbox" value="ĐGCK"> ĐGCK</label>
+        <label><input type="checkbox" value="Điểm TB"> Điểm trung bình</label>
+        <label><input type="checkbox" value="Học kỳ"> Học kỳ</label>
+        <label><input type="checkbox" value="Cả năm"> Cả năm</label>
+      </div>
+      <div class="mos-status" id="mosStatus" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost ripple-host" id="mosCancel">Đóng</button>
+        <button class="btn-gold ripple-host" id="mosLoad">Tải MOS</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="notificationModal">
+    <div class="modal">
+      <h3>🔔 Thông báo</h3>
+      <div class="notice-row"><b>📢 Admin: App Vietschool mã Nguồn mở!!!</b><small>Thông báo từ Admin</small></div>
+      <div class="notice-row"><b>👋 Admin: Chào mừng đến với app</b><small>Thông báo từ Admin</small></div>
+      <div class="notice-row"><b>ℹ️ Lưu ý bản mô phỏng</b><small>Dữ liệu được lưu trên thiết bị, không đồng bộ với máy chủ VietSchool thật.</small></div>
+      <div class="modal-actions"><button class="btn-gold" id="noticeClose">Đóng</button></div>
     </div>
   </div>
 
@@ -666,6 +883,22 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
         <button class="btn-ghost" id="conductCancel">Đóng</button>
         <button class="btn-gold" id="conductSave">Lưu</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profileModal" style="z-index:160">
+  <div class="profile-modal">
+    <div class="profile-avatar">👤</div>
+    <h3 id="profileDisplayName">Học sinh</h3>
+    <div class="profile-subtitle">Thông tin tài khoản VietSchool</div>
+    <div class="profile-info"><small>Tên đăng nhập</small><b id="profileUsername">—</b></div>
+    <div class="profile-info"><small>Số điện thoại</small><b id="profilePhone">—</b></div>
+    <div class="profile-info"><small>Lớp</small><b>9/17</b></div>
+    <div class="profile-info"><small>Trạng thái bản quyền</small><b id="profileLicense">Chưa kích hoạt</b></div>
+    <div class="profile-actions">
+      <button class="profile-close" id="profileClose">Đóng</button>
+      <button class="profile-logout" id="profileLogout">Đăng xuất</button>
     </div>
   </div>
 </div>
@@ -778,7 +1011,8 @@ function showErr(el,m){el.textContent=m;setTimeout(()=>{if(el.textContent===m)el
 /* Loading feedback for taps throughout the app (license gate is enforced separately). */
 document.addEventListener("click",e=>{
   const hit=e.target.closest("#app button,#app .tile,#app .cat,#app .list-row,#app .el-course,#app .svc-hero,#app .drawer-item");
-  if(!hit || hit.id==="mosFab" || hit.id==="keyActivateBtn" || hit.id==="scoreCancel" || hit.id==="conductCancel")return;
+  if(!hit || hit.id==="mosFab" || hit.id==="keyActivateBtn" || hit.id==="scoreCancel" || hit.id==="conductCancel" ||
+     hit.id==="logoutBtn" || hit.id==="profileLogout" || hit.id==="profileClose" || hit.id==="noticeBell" || hit.id==="noticeClose")return;
   if(!licensed && !hit.closest("#keySection")){e.preventDefault();e.stopImmediatePropagation();requireLicense();return}
   if(licensed)showLoading(420);
 },true);
@@ -985,32 +1219,137 @@ function tileFavToggle(id){
 }
 
 /* ── SCORE TABLE ── */
-function populateSubjectSelect(){
-  const sel=$("#subjectSelect");
-  sel.innerHTML=CFG.subjects.map(s=>`<option value="${s}">${s}</option>`).join("");
+/* ── SCORE ENGINE: lưu điểm theo môn + cột + niên học + đợt ── */
+const SCORE_PERIODS=["Đợt 1","Đợt 2","Đợt 3","Học kỳ 1","Đợt 4","Đợt 5","Đợt 6","Học kỳ 2","Cả năm"];
+const SCORE_YEARS=["2024-2025","2025-2026","2026-2027"];
+const SCORE_COLUMNS=[
+  {key:"tx1",group:"ĐGTX",label:"1"},{key:"tx2",group:"ĐGTX",label:"2"},
+  {key:"gk",group:"ĐGGK",label:"1"},{key:"ck",group:"ĐGCK",label:"1"}
+];
+let scoreYear=store.get("scoreYear","2026-2027");
+let scorePeriod=store.get("scorePeriod","Đợt 2");
+let cumulative=store.get("scoreCumulative",false);
+let scoreMode="table", expandedSubject="";
+let scoreBook=store.get("scoreBook",{});
+// Dữ liệu mẫu theo ảnh người dùng gửi, chỉ khởi tạo khi chưa có dữ liệu lưu trên máy.
+if(!Object.keys(scoreBook).length){
+  scoreBook["2026-2027"]={"Đợt 2":{
+    "Ngữ văn":{tx1:"6.0"},
+    "Công nghệ":{tx1:"8.0"},
+    "Khoa học tự nhiên":{tx1:"9.5"},
+    "Lịch sử và Địa lý":{tx1:"9.0",tx2:"8.0"},
+    "Nghệ thuật (AN-MT)":{tx1:"Đ"}
+  }};
+  store.set("scoreBook",scoreBook);
 }
+function currentScoreSet(){
+  scoreBook[scoreYear] ||= {};
+  scoreBook[scoreYear][scorePeriod] ||= {};
+  return scoreBook[scoreYear][scorePeriod];
+}
+function scoreValue(subject,key){
+  const set=currentScoreSet();
+  let v=set[subject]?.[key];
+  if(cumulative){
+    const idx=SCORE_PERIODS.indexOf(scorePeriod);
+    if(idx>=0 && idx<=2){
+      for(let i=idx;i>=0;i--){
+        const prior=scoreBook[scoreYear]?.[SCORE_PERIODS[i]]?.[subject]?.[key];
+        if(prior!==undefined && prior!==null && prior!==""){v=prior;break}
+      }
+    }
+  }
+  if(v!==undefined && v!==null && v!=="")return v;
+  // Tương thích dữ liệu điểm đơn cũ: chuyển sang ĐGTX cột 1.
+  if(key==="tx1" && scores[subject]!==undefined)return scores[subject];
+  return "";
+}
+function gradeHTML(v){
+  if(v===""||v===null||v===undefined)return '<span class="muted-grade"> </span>';
+  const t=String(v).trim().toUpperCase();
+  if(t==="Đ")return '<b class="grade pass">Đ</b>';
+  if(t==="CĐ")return '<b class="grade fail">CĐ</b>';
+  const n=Number(t);
+  if(!Number.isFinite(n))return `<b class="grade">${escapeHTML(t)}</b>`;
+  const cls=n>=8?"good":n>=6.5?"blue":n>=5?"orange":"bad";
+  return `<b class="grade ${cls}">${n.toFixed(1)}</b>`;
+}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderTable(){
-  const tbl=$("#scoreTable");
-  if(!tbl)return;
+  const tbl=$("#scoreTable"); if(!tbl)return;
+  const cols=SCORE_COLUMNS;
+  const head=`<thead><tr><th class="sticky-no" rowspan="2">TT</th><th class="sticky-sub" rowspan="2">Môn</th><th colspan="2">ĐGTX</th><th colspan="1">ĐGGK</th><th colspan="1">ĐGCK</th></tr><tr><th>1</th><th>2</th><th>1</th><th>1</th></tr></thead>`;
   const rows=CFG.subjects.map((name,i)=>{
-    const custom=scores[name];
-    const val=custom!==undefined?Number(custom).toFixed(1):"—";
-    const cells=`<td>${custom!==undefined?Number(custom).toFixed(1):"—"}</td><td>—</td><td>—</td>`;
-    return`<tr><td>${i+1}</td><td class="sub">${name}</td>${cells}<td><b${custom!==undefined?' class="edited"':''}>${val}</b></td></tr>`;
+    const vals=cols.map(c=>`<td data-subject="${escapeHTML(name)}" data-col="${c.key}">${gradeHTML(scoreValue(name,c.key))}</td>`).join("");
+    return `<tr><td class="sticky-no">${i+1}</td><td class="sticky-sub subject-cell">${escapeHTML(name)}</td>${vals}</tr>`;
   }).join("");
-  tbl.innerHTML=`<thead><tr><th>TT</th><th>Môn</th><th colspan="2">ĐGTX</th><th>ĐGGK</th><th>DTB</th></tr><tr><th></th><th></th><th>1</th><th>2</th><th>1</th><th></th></tr></thead><tbody>${rows}</tbody>`;
+  tbl.innerHTML=head+`<tbody>${rows}</tbody>`;
+  $$("#scoreTable td[data-subject]").forEach(td=>td.addEventListener("click",()=>{
+    openScoreModal(td.dataset.subject,td.dataset.col);
+  }));
+  renderScoreList();
 }
-
-function openScoreModal(){
+function renderScoreList(){
+  const box=$("#listView");if(!box)return;
+  box.innerHTML=CFG.subjects.map(name=>{
+    const open=expandedSubject===name;
+    const chips=SCORE_COLUMNS.map(c=>`<div class="score-chip">${c.group} ${c.label}<b>${scoreValue(name,c.key)===""?"—":escapeHTML(scoreValue(name,c.key))}</b></div>`).join("");
+    return `<article class="score-list-item"><button class="score-list-head" data-sub="${escapeHTML(name)}"><span>${escapeHTML(name)}</span><span>${open?"⌃":"⌄"}</span></button>${open?`<div class="score-list-details">${chips}</div>`:""}</article>`;
+  }).join("");
+  $$(".score-list-head",box).forEach(b=>b.addEventListener("click",()=>{expandedSubject=expandedSubject===b.dataset.sub?"":b.dataset.sub;renderScoreList()}));
+}
+function setScoreMode(mode){
+  scoreMode=mode;
+  $("#tableMode").classList.toggle("active",mode==="table");
+  $("#listMode").classList.toggle("active",mode==="list");
+  $(".score-mode-switch").classList.toggle("list-active",mode==="list");
+  $("#tableView").classList.toggle("hidden",mode!=="table");
+  $("#listView").classList.toggle("hidden",mode!=="list");
+}
+$("#tableMode").addEventListener("click",()=>setScoreMode("table"));
+$("#listMode").addEventListener("click",()=>setScoreMode("list"));
+function populateSubjectSelect(){
+  $("#subjectSelect").innerHTML=CFG.subjects.map(s=>`<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+}
+function openScoreModal(subject="",col="tx1"){
   populateSubjectSelect();
-  $("#scoreInput").value="";
+  $("#subjectSelect").value=subject||CFG.subjects[0];
+  $("#scoreColumnSelect").value=col||"tx1";
+  const existing=scoreValue($("#subjectSelect").value,$("#scoreColumnSelect").value);
+  $("#scoreInput").value=existing===""?"":existing;
   $("#scoreErr").textContent="";
   $("#scoreModal").classList.add("show");
-  setTimeout(()=>$("#scoreInput").focus(),350);
+  setTimeout(()=>$("#scoreInput").focus(),250);
 }
 function closeScoreModal(){$("#scoreModal").classList.remove("show")}
+function openScoreSheet(kind){
+  const isYear=kind==="year";
+  $("#sheetTitle").textContent=isYear?"Chọn niên học":"Chọn đợt điểm";
+  const options=isYear?SCORE_YEARS:SCORE_PERIODS;
+  const current=isYear?scoreYear:scorePeriod;
+  $("#sheetOptions").innerHTML=options.map(v=>`<button class="sheet-option ${v===current?"selected":""}" data-value="${v}">${v}</button>`).join("");
+  $("#sheetOptions").dataset.kind=kind;
+  $("#scoreSheetOverlay").classList.add("show");
+  $("#scoreSheetOverlay").dataset.kind=kind;
+  $$(".sheet-option").forEach(btn=>btn.addEventListener("click",()=>{
+    if(isYear){scoreYear=btn.dataset.value;store.set("scoreYear",scoreYear);$("#yearValue").innerHTML=scoreYear+" <span>▼</span>"}
+    else{scorePeriod=btn.dataset.value;store.set("scorePeriod",scorePeriod);$("#periodValue").innerHTML=scorePeriod+" <span>▼</span>"}
+    closeScoreSheet();
+    const tbl=$("#scoreTable");tbl.classList.add("score-loading");
+    setTimeout(()=>{renderTable();tbl.classList.remove("score-loading")},400);
+  }));
+}
+function closeScoreSheet(){$("#scoreSheetOverlay").classList.remove("show")}
+$("#yearPicker").addEventListener("click",()=>openScoreSheet("year"));
+$("#periodPicker").addEventListener("click",()=>openScoreSheet("period"));
+$("#sheetClose").addEventListener("click",closeScoreSheet);
+$("#scoreSheetOverlay").addEventListener("click",e=>{if(e.target.id==="scoreSheetOverlay")closeScoreSheet()});
+$("#cumulativeCheck").checked=!!cumulative;
+$("#cumulativeCheck").addEventListener("change",e=>{cumulative=e.target.checked;store.set("scoreCumulative",cumulative);toast(cumulative?"Đã bật xem điểm lũy tiến":"Đã tắt điểm lũy tiến")});
+$("#yearValue").innerHTML=scoreYear+" <span>▼</span>";
+$("#periodValue").innerHTML=scorePeriod+" <span>▼</span>";
 
-function openScores(){if(!requireLicense())return;switchTab("scores")}
+function openScores(){if(!requireLicense())return;switchTab("scores");$("#yearValue").innerHTML=scoreYear+" <span>▼</span>";$("#periodValue").innerHTML=scorePeriod+" <span>▼</span>";$("#cumulativeCheck").checked=!!cumulative;setScoreMode(scoreMode)}
 function openConduct(){
   if(!requireLicense())return;
   $("#conductCurrent").textContent="Hạnh kiểm: "+(conduct.status||"N/A");
@@ -1031,21 +1370,26 @@ $("#conductSave").addEventListener("click",()=>{
   toast("Đã lưu hạnh kiểm trong bản mô phỏng");
 });
 
-$("#scoreEnterBtn").addEventListener("click",openScoreModal);
+$("#scoreEnterBtn").addEventListener("click",()=>openScoreModal());
 $("#scoreCancel").addEventListener("click",closeScoreModal);
 $("#scoreModal").addEventListener("click",e=>{if(e.target.id==="scoreModal")closeScoreModal()});
 $("#scoreSave").addEventListener("click",()=>{
-  const subj=$("#subjectSelect").value;
-  const v=parseFloat($("#scoreInput").value);
+  const subj=$("#subjectSelect").value,key=$("#scoreColumnSelect").value;
+  const raw=$("#scoreInput").value.trim().replace(",",".").toUpperCase();
   if(!subj){showErr($("#scoreErr"),"Chọn môn học");return}
-  if(isNaN(v)||v<1||v>10){showErr($("#scoreErr"),"Giới hạn điểm nhập là 1 đến 10");return}
-  scores[subj]=v;
-  store.set("scores",scores);
-  renderTable();
-  closeScoreModal();
-  toast(`Đã lưu ${v.toFixed(1)} cho môn ${subj} ✓`);
-  bump($("#svcBadge"));
+  if(!raw){showErr($("#scoreErr"),"Nhập điểm trước khi lưu");return}
+  let value=raw;
+  if(raw!=="Đ"&&raw!=="CĐ"){
+    const n=Number(raw);
+    if(!Number.isFinite(n)||n<0||n>10){showErr($("#scoreErr"),"Điểm phải từ 0 đến 10, hoặc nhập Đ/CĐ");return}
+    value=n.toFixed(1);
+  }
+  const set=currentScoreSet();set[subj] ||= {};set[subj][key]=value;
+  scoreBook[scoreYear][scorePeriod]=set;store.set("scoreBook",scoreBook);
+  if(key==="tx1" && typeof value==="string" && !isNaN(Number(value))){scores[subj]=Number(value);store.set("scores",scores)}
+  renderTable();closeScoreModal();toast(`Đã lưu ${value} · ${subj} · ${key.toUpperCase()}`);
 });
+$("#openMosFromScore").addEventListener("click",openMosConnect);
 $("#scoreBack").addEventListener("click",()=>switchTab("home"));
 
 /* ── MOS FAB + MENU ── */
@@ -1062,6 +1406,7 @@ function openMenu(anchor,kind="mos",id=null){
     m.innerHTML=`<div class="lp-opt ripple-host" data-act="score">📊 Nhập điểm môn bất kì</div>
       <div class="lp-opt ripple-host" data-act="view">👀 Xem bảng điểm</div>
       <div class="lp-opt ripple-host" data-act="conduct">📝 Hạnh kiểm</div>
+      <div class="lp-opt ripple-host" data-act="mos">🔑 MOS nhập điểm</div>
       <div class="lp-opt ripple-host" data-act="home">🏠 Trang chủ</div>
       <div class="lp-opt danger ripple-host" data-act="close">✖ Hủy</div>`;
   }
@@ -1069,6 +1414,39 @@ function openMenu(anchor,kind="mos",id=null){
   m.style.left=Math.max(8,Math.min(r.left-60,innerWidth-180))+"px";
   m.style.top=Math.max(8,r.top-170)+"px";
 }
+
+/* ── MOS MODAL: event handlers live in JavaScript, not CSS ── */
+function openMosConnect(){
+  const modal=$("#mosConnectModal");
+  if(!modal){toast("Không tìm thấy cửa sổ MOS");return}
+  $("#mosKeyInput").value="";
+  $("#mosStatus").classList.remove("show");
+  $("#mosStatus").textContent="";
+  $("#mosLoad").disabled=false;
+  modal.classList.add("show");
+  setTimeout(()=>$("#mosKeyInput").focus(),180);
+}
+function closeMosConnect(){$("#mosConnectModal").classList.remove("show")}
+$("#mosCancel").addEventListener("click",closeMosConnect);
+$("#mosConnectModal").addEventListener("click",e=>{if(e.target.id==="mosConnectModal")closeMosConnect()});
+$("#mosLoad").addEventListener("click",()=>{
+  const key=$("#mosKeyInput").value.trim(),status=$("#mosStatus"),btn=$("#mosLoad");
+  if(!key){status.textContent="Vui lòng nhập MOS Key trước.";status.classList.add("show");return}
+  const columns=[...document.querySelectorAll("#mosConnectModal .mos-columns input:checked")].map(x=>x.value);
+  if(!columns.length){status.textContent="Hãy chọn ít nhất một cột điểm.";status.classList.add("show");return}
+  btn.disabled=true;
+  status.innerHTML='<span class="loading-spinner"></span>Đang kiểm tra cấu hình MOS...';
+  status.classList.add("show");
+  setTimeout(()=>{
+    status.textContent="Giao diện MOS đã mở và ghi nhận lựa chọn cột: "+columns.join(", ")+". Chưa thể tải điểm thật vì file chưa có API/Server MOS. Key chỉ được kiểm tra ở giao diện và không gửi đi đâu.";
+    btn.disabled=false;
+  },650);
+});
+$("#noticeBell").addEventListener("click",()=>$("#notificationModal").classList.add("show"));
+$("#noticeClose").addEventListener("click",()=>$("#notificationModal").classList.remove("show"));
+$("#notificationModal").addEventListener("click",e=>{if(e.target.id==="notificationModal")$("#notificationModal").classList.remove("show")});
+
+
 let mosDrag=null,mosMoved=false;
 $("#mosFab").addEventListener("pointerdown",e=>{
   if(!licensed)return;
@@ -1108,6 +1486,7 @@ $("#lpMenu").addEventListener("click",e=>{
   if(act==="score"){openScores();setTimeout(openScoreModal,300)}
   else if(act==="view")openScores();
   else if(act==="conduct")openConduct();
+  else if(act==="mos")openMosConnect();
   else if(act==="home")switchTab("home");
   else if(act==="fav"&&c?.kind==="tile")tileFavToggle(c.id);
   else if(act==="open"&&c?.kind==="tile"){
@@ -1128,11 +1507,33 @@ $("#avatarBtn").addEventListener("click",()=>toggleDrawer(true));
 $("#backBtn").addEventListener("click",()=>{if(currentTab!=="home")switchTab("home");else toast("Bạn đang ở trang chủ")});
 $("#dSettings").addEventListener("click",()=>{toggleDrawer(false);switchTab("settings")});
 $("#dScores").addEventListener("click",()=>{toggleDrawer(false);openScores()});
-$("#dProfile").addEventListener("click",()=>{toggleDrawer(false);toast("Xin chào, "+username)});
-$("#logoutBtn").addEventListener("click",()=>{
-  store.set("user",null);store.set("licensed",false);
+$("#dMos").addEventListener("click",()=>{toggleDrawer(false);openMosConnect()});
+function openProfile(){
+  const value=username||"Học sinh";
+  $("#profileDisplayName").textContent=value;
+  $("#profileUsername").textContent=value;
+  $("#profilePhone").textContent=/^\+?[0-9\s-]{8,}$/.test(value)?value:"Chưa cung cấp";
+  $("#profileLicense").textContent=licensed?"Đã kích hoạt":"Chưa kích hoạt";
+  $("#profileModal").classList.add("show");
+}
+$("#dProfile").addEventListener("click",()=>{toggleDrawer(false);openProfile()});
+$("#headerName")?.addEventListener("click",openProfile);
+$("#profileClose").addEventListener("click",()=>$("#profileModal").classList.remove("show"));
+$("#profileModal").addEventListener("click",e=>{if(e.target.id==="profileModal")$("#profileModal").classList.remove("show")});
+function doLogout(){
+  try{
+    store.set("user",null);
+    store.set("licensed",false);
+    store.set("scores",{});
+  }catch(err){}
+  $("#profileModal")?.classList.remove("show");
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(err){}
+  $("#auth").classList.remove("hidden","out");
+  $("#app").classList.remove("ready");
   location.reload();
-});
+}
+$("#profileLogout").addEventListener("click",doLogout);
+$("#logoutBtn").addEventListener("click",()=>{toggleDrawer(false);doLogout()});
 
 /* ── SETTINGS ── */
 function bindSlider(sel,valSel,fmt,apply){
@@ -1194,11 +1595,27 @@ $$(".page").forEach(p=>{
   },{passive:true});
 });
 
+
+/* Hash router bổ sung: liên kết trực tiếp các màn chính */
+function syncHashFromTab(tab){
+  const map={home:"home",service:"dichvucong",elearning:"elearning",quiz:"baitap",func:"chucnang",scores:"diem"};
+  const hash="#/"+(map[tab]||"home");
+  if(location.hash!==hash)history.pushState({tab},"",hash);
+}
+const originalSwitchTab=switchTab;
+switchTab=function(tab,first=false){originalSwitchTab(tab,first);if(["home","service","elearning","quiz","func","scores"].includes(tab))syncHashFromTab(tab)};
+window.addEventListener("popstate",()=>{
+  const key=(location.hash.split("/")[1]||"home");
+  const map={home:"home",dichvucong:"service",elearning:"elearning",baitap:"quiz",chucnang:"func",diem:"scores"};
+  const tab=map[key]||"home";originalSwitchTab(tab,true);
+});
+
 /* ── INIT ── */
 renderFunc();
 updateGreeting();
 movePill();
 requestAnimationFrame(movePill);
 </script>
+
 </body>
 </html>
